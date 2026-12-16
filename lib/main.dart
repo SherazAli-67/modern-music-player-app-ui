@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:modern_music_player_app_ui/constants/string_const.dart';
+import 'package:modern_music_player_app_ui/presentation/screens/welcome_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,11 +13,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: StringConst.appTitle,
       theme: ThemeData(
         brightness: .light
       ),
-      home: Scaffold(body: Center(child: Text("Modern music player app UI"),),)
+      home: WelcomeScreen()
     );
   }
 }
