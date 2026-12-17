@@ -1,4 +1,5 @@
-import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:ui';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:modern_music_player_app_ui/constants/number_constant.dart';
@@ -14,76 +15,147 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final headphonesSize = size.width * 1.13;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: Stack(
+        clipBehavior: .hardEdge,
         children: [
           Positioned(
-            top: -40,
-            left: -40,
-            child: SvgPicture.asset(AssetRes.glowTop),
+            top: size.height * 0.02,
+            left: -size.width * 0.05,
+            child: _buildGlowCluster(size: size.width * 0.95),
           ),
           Positioned(
-            bottom: -80,
-            right: -40,
-            child: SvgPicture.asset(AssetRes.glowBottom),
+            bottom: -size.height * 0.08,
+            right: -size.width * 0.08,
+            child: _buildGlowCluster(size: size.width * 0.98),
+          ),
+          Positioned(
+            top: size.height * 0.08,
+            left: -size.width * 0.06,
+            child: SizedBox(
+              width: headphonesSize,
+              height: headphonesSize,
+              child: Stack(
+                fit: .expand,
+                children: [
+                  Image.asset(AssetRes.welcomeHeadphones, fit: .cover),
+                  Image.asset(AssetRes.welcomeHeadphonesOverlay, fit: .cover),
+                ],
+              ),
+            ),
           ),
           SafeArea(
             child: Padding(
-              padding: .symmetric(horizontal: NumberConstant.horizontalPadding),
+              padding: .fromLTRB(
+                NumberConstant.horizontalPadding,
+                0,
+                NumberConstant.horizontalPadding,
+                NumberConstant.contentGap,
+              ),
               child: Column(
-                spacing: NumberConstant.sectionGap,
                 children: [
-                  Expanded(
-                    child: Center(
-                      child: Image.asset(AssetRes.welcomeHeadphones, fit: .contain),
-                    ),
-                  ),
+                  const Spacer(flex: 3),
                   Column(
-                    spacing: 4,
-                    crossAxisAlignment: .start,
+                    spacing: NumberConstant.sectionGap,
+                    crossAxisAlignment: .stretch,
                     children: [
-                      Text(StringConst.welcomeTitle, style: AppTextStyles.welcomeTitle),
-                      Text(StringConst.welcomeSubtitle, style: AppTextStyles.welcomeSubtitle),
+                      Column(
+                        spacing: 4,
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(StringConst.welcomeTitle, style: AppTextStyles.welcomeTitle),
+                          Text(StringConst.welcomeSubtitle, style: AppTextStyles.welcomeSubtitle),
+                        ],
+                      ),
+                      _buildCta(context),
                     ],
-                  ),
-                  GestureDetector(
-                    onTap: () => context.go(NamedRoutes.home.routeName),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.glass,
-                        borderRadius: .circular(NumberConstant.pillRadius),
-                        border: .all(color: AppColors.white66, width: 0.5),
-                      ),
-                      child: Padding(
-                        padding: .all(6),
-                        child: Row(
-                          spacing: 16,
-                          children: [
-                            AppIconButton(
-                              iconPath: AssetRes.icArrowRight,
-                              backgroundColor: AppColors.primary,
-                              iconColor: AppColors.black,
-                              onTap: () => context.go(NamedRoutes.home.routeName),
-                            ),
-                            Expanded(
-                              child: Text(
-                                StringConst.turnOnMusic,
-                                style: AppTextStyles.ctaLabel,
-                                textAlign: .center,
-                              ),
-                            ),
-                            const Opacity(opacity: 0, child: SizedBox.square(dimension: 40)),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGlowCluster({required double size}) {
+    final blobSize = size * 0.55;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        children: [
+          Positioned(
+            right: size * 0.08,
+            top: size * 0.12,
+            child: _buildGlowBlob(color: AppColors.glowPrimary, size: blobSize),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            child: _buildGlowBlob(color: AppColors.glowBrown, size: blobSize),
+          ),
+          Positioned(
+            left: size * 0.05,
+            bottom: size * 0.08,
+            child: _buildGlowBlob(color: AppColors.glowPrimary, size: blobSize),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGlowBlob({required Color color, required double size}) {
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: color, shape: .circle),
+        child: SizedBox.square(dimension: size * 0.45),
+      ),
+    );
+  }
+
+  Widget _buildCta(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.go(NamedRoutes.home.routeName),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.glass,
+          borderRadius: .circular(NumberConstant.pillRadius),
+          border: .all(color: AppColors.white66, width: 0.5),
+        ),
+        child: Padding(
+          padding: .all(6),
+          child: Row(
+            children: [
+              AppIconButton(
+                iconPath: AssetRes.icArrowRight,
+                backgroundColor: AppColors.primary,
+                iconColor: AppColors.black,
+                onTap: () => context.go(NamedRoutes.home.routeName),
+              ),
+              Expanded(
+                child: Text(
+                  StringConst.turnOnMusic,
+                  style: AppTextStyles.ctaLabel,
+                  textAlign: .center,
+                ),
+              ),
+              const Opacity(
+                opacity: 0,
+                child: AppIconButton(
+                  iconPath: AssetRes.icArrowRight,
+                  backgroundColor: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

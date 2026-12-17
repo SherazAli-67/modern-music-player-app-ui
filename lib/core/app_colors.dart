@@ -11,4 +11,6 @@ class AppColors {
   static const badge = Color(0xFFEC221F);
   static const mutedWhite = Color(0xB3FFFFFF);
   static const overlayBlack = Color(0x1A000000);
+  static const glowBrown = Color(0xFF802B04);
+  static const glowPrimary = Color(0xB3C6DA56);
 }
