@@ -7,7 +7,7 @@ import 'package:modern_music_player_app_ui/core/models/user_model.dart';
 
 class AppData {
   static const currentUser = UserModel(
-    name: 'John Wick',
+    name: 'Sheraz Ali',
     greeting: 'Good Morning!',
     avatarAsset: AssetRes.userAvatar,
     notificationCount: 2,

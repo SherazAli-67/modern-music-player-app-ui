@@ -25,13 +25,14 @@ class WelcomeScreen extends StatelessWidget {
           Positioned(
             top: size.height * 0.02,
             left: -size.width * 0.05,
-
-            child: _buildGlowCluster(size: size.width * 0.95),
+            child: const SizedBox(),
+            // child: _buildGlowCluster(size: size.width * 0.95),
           ),
           Positioned(
             bottom: -size.height * 0.08,
             right: -size.width * 0.08,
-            child: _buildGlowCluster(size: size.width * 0.98),
+            child: const SizedBox(),
+            // child: _buildGlowCluster(size: size.width * 0.98),
           ),
           Positioned(
             top: size.height * 0.08,
@@ -42,8 +43,8 @@ class WelcomeScreen extends StatelessWidget {
               child: Stack(
                 fit: .expand,
                 children: [
-                  Image.asset(AssetRes.welcomeHeadphones, fit: .cover),
-                  Image.asset(AssetRes.welcomeHeadphonesOverlay, fit: .cover),
+                  //welcomeHeadphones, fit.cover
+                  //welcomeHeadphonesOverlay, fit.cover
                 ],
               ),
             ),
@@ -67,8 +68,8 @@ class WelcomeScreen extends StatelessWidget {
                         spacing: 4,
                         crossAxisAlignment: .start,
                         children: [
-                          Text(StringConst.welcomeTitle, style: AppTextStyles.welcomeTitle),
-                          Text(StringConst.welcomeSubtitle, style: AppTextStyles.welcomeSubtitle),
+                          //welcomeTitle, welcomeTitle,
+                          //welcomeSubtitle, welcomeSubtitle,
                         ],
                       ),
                       _buildCta(context),
@@ -125,23 +126,24 @@ class WelcomeScreen extends StatelessWidget {
       onTap: () => context.go(NamedRoutes.home.routeName),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.glass,
-          borderRadius: .circular(NumberConstant.pillRadius),
-          border: .all(color: AppColors.white66, width: 0.5),
+          // color: AppColors.glass,
+          // borderRadius: .circular(NumberConstant.pillRadius),
+          // border: .all(color: AppColors.white66, width: 0.5),
         ),
         child: Padding(
           padding: .all(6),
           child: Row(
             children: [
-              AppIconButton(
+             /* AppIconButton(
                 iconPath: AssetRes.icArrowRight,
                 backgroundColor: AppColors.primary,
                 iconColor: AppColors.black,
                 onTap: () => context.go(NamedRoutes.home.routeName),
-              ),
+              ),*/
               Expanded(
                 child: Text(
-                  StringConst.turnOnMusic,
+                  //turnOnMusic
+                  '',
                   style: AppTextStyles.ctaLabel,
                   textAlign: .center,
                 ),

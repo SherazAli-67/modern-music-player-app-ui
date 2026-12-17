@@ -15,7 +15,7 @@ class SectionHeader extends StatelessWidget {
         Expanded(child: Text(title, style: AppTextStyles.sectionTitle)),
         GestureDetector(
           onTap: onSeeAll,
-          child: Text(StringConst.seeAll, style: AppTextStyles.seeAll),
+          child: Text('', style: AppTextStyles.seeAll),
         ),
       ],
     );
