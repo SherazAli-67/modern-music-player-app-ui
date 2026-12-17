@@ -21,8 +21,8 @@ class NumberConstant {
   static const trendingCardAspectRatio = 310 / 154;
   static const songThumbRadius = 12.0;
   static const avatarRadius = 100.0;
-  static const playerCoverFraction = 0.73;
-  static const playerRingFraction = 0.95;
+  static const playerCoverFraction = 0.7;
+  static const playerRingFraction = 1;
   static const playerRingRotationDeg = 32.86;
   static const playerBgHeightFraction = 0.51;
   static const playerControlOuterGap = 39.0;
