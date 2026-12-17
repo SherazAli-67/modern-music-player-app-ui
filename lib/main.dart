@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:modern_music_player_app_ui/constants/string_const.dart';
+import 'package:modern_music_player_app_ui/core/app_colors.dart';
 import 'package:modern_music_player_app_ui/routing/router.dart';
 
 void main() {
@@ -9,14 +10,19 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: StringConst.appTitle,
       theme: ThemeData(
-        brightness: .light,
-        fontFamily: StringConst.appFontFamily
+        brightness: .dark,
+        fontFamily: StringConst.appFontFamily,
+        scaffoldBackgroundColor: AppColors.bg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: .dark,
+          surface: AppColors.bg,
+        ),
       ),
       routerConfig: router,
       builder: (ctx, child) => child!,
