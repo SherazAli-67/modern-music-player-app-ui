@@ -29,7 +29,7 @@ class AppTextStyles {
     fontFamily: StringConst.appFontFamily,
     fontWeight: .w400,
     fontSize: 12,
-    color: AppColors.white,
+    color: AppColors.mutedWhite,
     height: 16 / 12,
   );
 
@@ -76,7 +76,7 @@ class AppTextStyles {
     fontFamily: StringConst.appFontFamily,
     fontWeight: .w400,
     fontSize: 14,
-    color: AppColors.white,
+    color: AppColors.mutedWhite,
     height: 16 / 14,
   );
 

@@ -7,6 +7,7 @@ class AppColors {
   static const black = Color(0xFF1D1D1D);
   static const glass = Color(0x08FFFFFF);
   static const chipInactive = Color(0x1CFFFFFF);
+  static const chipBorder = Color(0x33FFFFFF);
   static const white66 = Color(0x66FFFFFF);
   static const badge = Color(0xFFEC221F);
   static const mutedWhite = Color(0xB3FFFFFF);

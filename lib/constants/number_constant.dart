@@ -4,9 +4,17 @@ class NumberConstant {
   static const contentGap = 12.0;
   static const chipGap = 8.0;
   static const cardGap = 17.0;
+  static const trendingCardGap = 16.0;
   static const cardRadius = 20.0;
+  static const homeHeaderToCategories = 16.0;
+  static const titleToChips = 16.0;
+  static const chipsTopPadding = 8.0;
+  static const chipsBottomPadding = 12.0;
+  static const sectionHeaderVerticalPadding = 12.0;
+  static const afterTrendingGap = 16.0;
   static const chipRadius = 58.0;
   static const pillRadius = 1000.0;
+  static const chipBorderWidth = 1.0;
   static const bestSongCardWidth = 136.0;
   static const bestSongCardAspectRatio = 136 / 206;
   static const trendingCardWidth = 310.0;

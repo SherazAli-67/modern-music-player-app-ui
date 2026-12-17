@@ -27,32 +27,47 @@ class HomeScreen extends StatelessWidget {
         backgroundColor: AppColors.bg,
         body: SafeArea(
           child: Padding(
-            padding: .fromLTRB(NumberConstant.horizontalPadding, NumberConstant.headerVerticalPadding, NumberConstant.horizontalPadding, 0),
+            padding: .symmetric(horizontal: NumberConstant.horizontalPadding),
             child: Column(
-              spacing: NumberConstant.contentGap,
               crossAxisAlignment: .start,
               children: [
-                _buildHeader(),
+                Padding(
+                  padding: .symmetric(vertical: NumberConstant.headerVerticalPadding),
+                  child: _buildHeader(),
+                ),
                 Expanded(
                   child: ListView(
                     padding: .only(bottom: NumberConstant.sectionGap),
                     children: [
-                      Column(
-                        spacing: NumberConstant.contentGap,
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(StringConst.selectCategories, style: AppTextStyles.sectionTitle),
-                          _buildCategories(),
-                          SectionHeader(title: StringConst.bestSong),
-                          _buildBestSongs(context),
-                          SectionHeader(title: StringConst.todayTrending),
-                          _buildTrending(),
-                          SectionHeader(title: StringConst.recentlyPlayed),
-                          Column(
-                            children: AppData.recentlyPlayed.map((song) => _buildSongRow(context, song)).toList(),
-                          ),
-                        ],
+                      Padding(
+                        padding: .only(top: NumberConstant.homeHeaderToCategories),
+                        child: Text(StringConst.selectCategories, style: AppTextStyles.sectionTitle),
                       ),
+                      Padding(
+                        padding: .only(
+                          top: NumberConstant.titleToChips,
+                          bottom: NumberConstant.chipsBottomPadding,
+                        ),
+                        child: _buildCategories(),
+                      ),
+                      Padding(
+                        padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
+                        child: SectionHeader(title: StringConst.bestSong),
+                      ),
+                      _buildBestSongs(context),
+                      Padding(
+                        padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
+                        child: SectionHeader(title: StringConst.todayTrending),
+                      ),
+                      _buildTrending(),
+                      Padding(
+                        padding: .only(top: NumberConstant.afterTrendingGap),
+                        child: Padding(
+                          padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
+                          child: SectionHeader(title: StringConst.recentlyPlayed),
+                        ),
+                      ),
+                      ...AppData.recentlyPlayed.map((song) => _buildSongRow(context, song)),
                     ],
                   ),
                 ),
@@ -89,7 +104,7 @@ class HomeScreen extends StatelessWidget {
               ? DecoratedBox(
                   decoration: BoxDecoration(color: AppColors.badge, shape: .circle),
                   child: Padding(
-                    padding: .all(2),
+                    padding: .symmetric(horizontal: 3, vertical: 1),
                     child: Text('${user.notificationCount}', style: AppTextStyles.badgeCount, textAlign: .center),
                   ),
                 )
@@ -113,7 +128,8 @@ class HomeScreen extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: selected ? AppColors.primary : AppColors.chipInactive,
-                    borderRadius: .circular(NumberConstant.chipRadius),
+                    borderRadius: .circular(selected ? NumberConstant.chipRadius : NumberConstant.pillRadius),
+                    border: selected ? null : .all(color: AppColors.chipBorder, width: NumberConstant.chipBorderWidth),
                   ),
                   child: Padding(
                     padding: .symmetric(
@@ -137,6 +153,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildBestSongs(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: .horizontal,
+      clipBehavior: .none,
       child: Row(
         spacing: NumberConstant.cardGap,
         children: AppData.bestSongs.map((song) => _buildBestSongCard(context, song)).toList(),
@@ -163,14 +180,15 @@ class HomeScreen extends StatelessWidget {
   Widget _buildTrending() {
     return SingleChildScrollView(
       scrollDirection: .horizontal,
+      clipBehavior: .none,
       child: Row(
-        spacing: NumberConstant.cardGap,
-        children: AppData.trendingItems.map(_buildTrendingCard).toList(),
+        spacing: NumberConstant.trendingCardGap,
+        children: AppData.trendingItems.asMap().entries.map((entry) => _buildTrendingCard(entry.value, entry.key == 0)).toList(),
       ),
     );
   }
 
-  Widget _buildTrendingCard(TrendingItemModel item) {
+  Widget _buildTrendingCard(TrendingItemModel item, bool isActive) {
     return ClipRRect(
       borderRadius: .circular(NumberConstant.cardRadius),
       child: SizedBox(
@@ -181,11 +199,30 @@ class HomeScreen extends StatelessWidget {
             fit: .expand,
             children: [
               Image.asset(item.coverAsset, fit: .cover),
-              if (item.isLiked)
+              if (isActive)
                 Positioned(
-                  top: 12,
-                  right: 12,
-                  child: SvgPicture.asset(AssetRes.icHeart, colorFilter: .mode(AppColors.white, .srcIn)),
+                  left: 0,
+                  right: 0,
+                  bottom: 12,
+                  child: Row(
+                    spacing: 4,
+                    mainAxisAlignment: .center,
+                    children: [
+                      Container(
+                        width: 16,
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: .circular(100),
+                        ),
+                      ),
+                      Container(
+                        width: 3,
+                        height: 3,
+                        decoration: BoxDecoration(color: AppColors.white66, shape: .circle),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),

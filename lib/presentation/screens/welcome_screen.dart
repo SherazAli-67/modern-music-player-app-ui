@@ -17,7 +17,6 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final headphonesSize = size.width * 1.13;
-
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: Stack(
@@ -26,6 +25,7 @@ class WelcomeScreen extends StatelessWidget {
           Positioned(
             top: size.height * 0.02,
             left: -size.width * 0.05,
+
             child: _buildGlowCluster(size: size.width * 0.95),
           ),
           Positioned(
