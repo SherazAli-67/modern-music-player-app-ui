@@ -14,6 +14,11 @@ class NumberConstant {
   static const songThumbRadius = 12.0;
   static const avatarRadius = 100.0;
   static const playerCoverFraction = 0.73;
+  static const playerRingFraction = 0.95;
+  static const playerRingRotationDeg = 32.86;
+  static const playerBgHeightFraction = 0.51;
+  static const playerControlOuterGap = 39.0;
+  static const playerControlInnerGap = 41.0;
   static const waveformBarWidth = 4.25;
   static const waveformBarGap = 2.0;
   static const playButtonPadding = 20.0;

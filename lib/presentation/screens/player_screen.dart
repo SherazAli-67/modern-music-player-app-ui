@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -29,18 +30,21 @@ class PlayerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+
     return ChangeNotifierProvider(
       create: (_) => PlayerProvider(),
       child: Scaffold(
         backgroundColor: AppColors.bg,
         body: Stack(
+          clipBehavior: .hardEdge,
           fit: .expand,
           children: [
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              height: MediaQuery.sizeOf(context).height * 0.5,
+              height: size.height * NumberConstant.playerBgHeightFraction,
               child: ImageFiltered(
                 imageFilter: ImageFilter.blur(sigmaX: 12.5, sigmaY: 12.5),
                 child: Image.asset(AssetRes.playerBg, fit: .cover),
@@ -50,7 +54,7 @@ class PlayerScreen extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: MediaQuery.sizeOf(context).height * 0.5,
+              height: size.height * NumberConstant.playerBgHeightFraction,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -62,9 +66,9 @@ class PlayerScreen extends StatelessWidget {
               ),
             ),
             Positioned(
-              bottom: -60,
-              right: -40,
-              child: SvgPicture.asset(AssetRes.glowPlayer),
+              bottom: -size.height * 0.06,
+              right: -size.width * 0.1,
+              child: _buildGlowCluster(size: size.width * 0.9),
             ),
             SafeArea(
               child: Padding(
@@ -72,9 +76,9 @@ class PlayerScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _buildAppBar(context),
-                    Expanded(child: _buildCover(context)),
+                    Expanded(flex: 5, child: _buildCover(context)),
                     _buildTrackInfo(),
-                    _buildWaveform(context),
+                    _buildWaveform(),
                     _buildControls(),
                   ],
                 ),
@@ -82,6 +86,43 @@ class PlayerScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildGlowCluster({required double size}) {
+    final blobSize = size * 0.55;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        children: [
+          Positioned(
+            right: size * 0.08,
+            top: size * 0.12,
+            child: _buildGlowBlob(color: AppColors.glowPrimary, size: blobSize),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            child: _buildGlowBlob(color: AppColors.glowBrown, size: blobSize),
+          ),
+          Positioned(
+            left: size * 0.05,
+            bottom: size * 0.08,
+            child: _buildGlowBlob(color: AppColors.glowPrimary, size: blobSize),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGlowBlob({required Color color, required double size}) {
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: color, shape: .circle),
+        child: SizedBox.square(dimension: size * 0.45),
       ),
     );
   }
@@ -112,20 +153,30 @@ class PlayerScreen extends StatelessWidget {
   }
 
   Widget _buildCover(BuildContext context) {
-    final size = MediaQuery.sizeOf(context).width * NumberConstant.playerCoverFraction;
+    final width = MediaQuery.sizeOf(context).width;
+    final coverSize = width * NumberConstant.playerCoverFraction;
+    final ringSize = width * NumberConstant.playerRingFraction;
+
     return Center(
       child: SizedBox(
-        width: size,
-        height: size,
+        width: ringSize,
+        height: ringSize,
         child: Stack(
           alignment: .center,
           children: [
-            SvgPicture.asset(AssetRes.playerWaveformRing, fit: .contain),
+            Transform.rotate(
+              angle: NumberConstant.playerRingRotationDeg * math.pi / 180,
+              child: SizedBox(
+                width: ringSize * 0.78,
+                height: ringSize * 0.84,
+                child: SvgPicture.asset(AssetRes.playerWaveformRing, fit: .contain),
+              ),
+            ),
             ClipOval(
               child: Image.asset(
-                song.coverAsset,
-                width: size * 0.83,
-                height: size * 0.83,
+                AssetRes.playerCover,
+                width: coverSize,
+                height: coverSize,
                 fit: .cover,
               ),
             ),
@@ -137,7 +188,7 @@ class PlayerScreen extends StatelessWidget {
 
   Widget _buildTrackInfo() {
     return Padding(
-      padding: .symmetric(vertical: NumberConstant.contentGap),
+      padding: .only(top: NumberConstant.contentGap, bottom: NumberConstant.sectionGap),
       child: Column(
         spacing: 4,
         children: [
@@ -148,45 +199,54 @@ class PlayerScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildWaveform(BuildContext context) {
+  Widget _buildWaveform() {
     return Consumer<PlayerProvider>(
       builder: (context, provider, _) {
         return LayoutBuilder(
           builder: (context, constraints) {
             final barCount = _waveformHeights.length;
             final totalGap = NumberConstant.waveformBarGap * (barCount - 1);
-            final barWidth = (constraints.maxWidth - totalGap) / barCount;
-            final progressIndex = (provider.progress * barCount).floor();
+            final barWidth = ((constraints.maxWidth - totalGap) / barCount).clamp(2.0, NumberConstant.waveformBarWidth);
+            final progressIndex = (provider.progress * barCount).floor().clamp(0, barCount - 1);
+            final thumbLeft = (constraints.maxWidth * provider.progress) - 16;
+
             return GestureDetector(
               onTapDown: (details) => provider.updateProgress(details.localPosition.dx / constraints.maxWidth),
               onHorizontalDragUpdate: (details) => provider.updateProgress(details.localPosition.dx / constraints.maxWidth),
               child: SizedBox(
-                height: 80,
+                height: 90,
                 width: constraints.maxWidth,
                 child: Stack(
-                  alignment: .bottomCenter,
+                  clipBehavior: .none,
+                  alignment: .center,
                   children: [
-                    Row(
-                      crossAxisAlignment: .end,
-                      spacing: NumberConstant.waveformBarGap,
-                      children: List.generate(barCount, (index) {
-                        final heightFactor = _waveformHeights[index];
-                        final played = index <= progressIndex;
-                        return Container(
-                          width: barWidth.clamp(2.0, NumberConstant.waveformBarWidth),
-                          height: 65 * heightFactor,
-                          decoration: BoxDecoration(
-                            color: played ? AppColors.primary : AppColors.white,
-                            borderRadius: .circular(17),
-                          ),
-                        );
-                      }),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 65,
+                      child: Row(
+                        crossAxisAlignment: .end,
+                        spacing: NumberConstant.waveformBarGap,
+                        children: List.generate(barCount, (index) {
+                          final heightFactor = _waveformHeights[index];
+                          final played = index <= progressIndex;
+                          return Container(
+                            width: barWidth,
+                            height: 65 * heightFactor,
+                            decoration: BoxDecoration(
+                              color: played ? AppColors.primary : AppColors.white,
+                              borderRadius: .circular(17),
+                            ),
+                          );
+                        }),
+                      ),
                     ),
                     Positioned(
-                      left: (constraints.maxWidth * provider.progress) - 16,
+                      left: thumbLeft.clamp(0, constraints.maxWidth - 32),
                       top: 0,
                       child: Column(
-                        spacing: 2,
+                        spacing: 0,
                         children: [
                           DecoratedBox(
                             decoration: BoxDecoration(
@@ -195,11 +255,11 @@ class PlayerScreen extends StatelessWidget {
                               border: .all(color: AppColors.primary),
                             ),
                             child: Padding(
-                              padding: .symmetric(horizontal: 4, vertical: 1),
+                              padding: .symmetric(horizontal: 7, vertical: 1),
                               child: Text(provider.currentTimeLabel, style: AppTextStyles.timeBadge),
                             ),
                           ),
-                          Container(width: 1, height: 28, color: AppColors.white),
+                          Container(width: 1, height: 33, color: AppColors.white),
                         ],
                       ),
                     ),
@@ -219,7 +279,8 @@ class PlayerScreen extends StatelessWidget {
         return Padding(
           padding: .symmetric(vertical: NumberConstant.sectionGap),
           child: Row(
-            mainAxisAlignment: .spaceEvenly,
+            mainAxisAlignment: .center,
+            spacing: NumberConstant.playerControlOuterGap,
             children: [
               GestureDetector(
                 onTap: provider.toggleShuffle,
@@ -228,25 +289,30 @@ class PlayerScreen extends StatelessWidget {
                   colorFilter: .mode(provider.isShuffle ? AppColors.primary : AppColors.white, .srcIn),
                 ),
               ),
-              SvgPicture.asset(AssetRes.icPrevious, colorFilter: .mode(AppColors.white, .srcIn)),
-              GestureDetector(
-                onTap: provider.togglePlay,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: .circle,
-                    border: .all(color: AppColors.white66),
-                  ),
-                  child: Padding(
-                    padding: .all(NumberConstant.playButtonPadding),
-                    child: SvgPicture.asset(
-                      AssetRes.icPause,
-                      colorFilter: .mode(AppColors.black, .srcIn),
+              Row(
+                spacing: NumberConstant.playerControlInnerGap,
+                children: [
+                  SvgPicture.asset(AssetRes.icPrevious, colorFilter: .mode(AppColors.white, .srcIn)),
+                  GestureDetector(
+                    onTap: provider.togglePlay,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: .circle,
+                        border: .all(color: AppColors.white66),
+                      ),
+                      child: Padding(
+                        padding: .all(NumberConstant.playButtonPadding),
+                        child: SvgPicture.asset(
+                          AssetRes.icPause,
+                          colorFilter: .mode(AppColors.black, .srcIn),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  SvgPicture.asset(AssetRes.icNext, colorFilter: .mode(AppColors.white, .srcIn)),
+                ],
               ),
-              SvgPicture.asset(AssetRes.icNext, colorFilter: .mode(AppColors.white, .srcIn)),
               GestureDetector(
                 onTap: provider.toggleRepeat,
                 child: SvgPicture.asset(
