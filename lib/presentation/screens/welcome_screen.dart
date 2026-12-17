@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:modern_music_player_app_ui/constants/number_constant.dart';
 import 'package:modern_music_player_app_ui/constants/string_const.dart';
+import 'package:modern_music_player_app_ui/core/app_animations.dart';
 import 'package:modern_music_player_app_ui/core/app_colors.dart';
 import 'package:modern_music_player_app_ui/core/app_textstyles.dart';
 import 'package:modern_music_player_app_ui/core/asset_res.dart';
@@ -13,10 +14,15 @@ import 'package:modern_music_player_app_ui/routing/router.dart';
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
+  void _goHome(BuildContext context) {
+    context.go(NamedRoutes.home.routeName);
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final headphonesSize = size.width * 1.13;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: Stack(
@@ -25,27 +31,34 @@ class WelcomeScreen extends StatelessWidget {
           Positioned(
             top: size.height * 0.02,
             left: -size.width * 0.05,
-            child: const SizedBox(),
-            // child: _buildGlowCluster(size: size.width * 0.95),
+            child: AmbientGlow(
+              child: _buildGlowCluster(size: size.width * 0.95),
+            ),
           ),
           Positioned(
             bottom: -size.height * 0.08,
             right: -size.width * 0.08,
-            child: const SizedBox(),
-            // child: _buildGlowCluster(size: size.width * 0.98),
+            child: AmbientGlow(
+              reverse: true,
+              duration: const Duration(milliseconds: 7500),
+              child: _buildGlowCluster(size: size.width * 0.98),
+            ),
           ),
           Positioned(
             top: size.height * 0.08,
             left: -size.width * 0.06,
-            child: SizedBox(
-              width: headphonesSize,
-              height: headphonesSize,
-              child: Stack(
-                fit: .expand,
-                children: [
-                  //welcomeHeadphones, fit.cover
-                  //welcomeHeadphonesOverlay, fit.cover
-                ],
+            child: FadeSlideIn(
+              beginOffset: const Offset(0, 0.04),
+              child: SizedBox(
+                width: headphonesSize,
+                height: headphonesSize,
+                child: Stack(
+                  fit: .expand,
+                  children: [
+                    Image.asset(AssetRes.welcomeHeadphones, fit: .cover),
+                    Image.asset(AssetRes.welcomeHeadphonesOverlay, fit: .cover),
+                  ],
+                ),
               ),
             ),
           ),
@@ -68,11 +81,31 @@ class WelcomeScreen extends StatelessWidget {
                         spacing: 4,
                         crossAxisAlignment: .start,
                         children: [
-                          //welcomeTitle, welcomeTitle,
-                          //welcomeSubtitle, welcomeSubtitle,
+                          FadeSlideIn(
+                            delay: const Duration(milliseconds: 80),
+                            child: Text(
+                              StringConst.welcomeTitle,
+                              style: AppTextStyles.welcomeTitle,
+                            ),
+                          ),
+                          FadeSlideIn(
+                            delay: const Duration(milliseconds: 140),
+                            child: Text(
+                              StringConst.welcomeSubtitle,
+                              style: AppTextStyles.welcomeSubtitle,
+                            ),
+                          ),
                         ],
                       ),
-                      _buildCta(context),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 220),
+                        curve: AppAnimations.ctaCurve,
+                        beginOffset: const Offset(0, 0.1),
+                        child: PressScale(
+                          onTap: () => _goHome(context),
+                          child: _buildCta(context),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -122,41 +155,36 @@ class WelcomeScreen extends StatelessWidget {
   }
 
   Widget _buildCta(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.go(NamedRoutes.home.routeName),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // color: AppColors.glass,
-          // borderRadius: .circular(NumberConstant.pillRadius),
-          // border: .all(color: AppColors.white66, width: 0.5),
-        ),
-        child: Padding(
-          padding: .all(6),
-          child: Row(
-            children: [
-             /* AppIconButton(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.glass,
+        borderRadius: .circular(NumberConstant.pillRadius),
+        border: .all(color: AppColors.white66, width: 0.5),
+      ),
+      child: Padding(
+        padding: .all(6),
+        child: Row(
+          children: [
+            const AppIconButton(
+              iconPath: AssetRes.icArrowRight,
+              backgroundColor: AppColors.primary,
+              iconColor: AppColors.black,
+            ),
+            Expanded(
+              child: Text(
+                StringConst.turnOnMusic,
+                style: AppTextStyles.ctaLabel,
+                textAlign: .center,
+              ),
+            ),
+            const Opacity(
+              opacity: 0,
+              child: AppIconButton(
                 iconPath: AssetRes.icArrowRight,
                 backgroundColor: AppColors.primary,
-                iconColor: AppColors.black,
-                onTap: () => context.go(NamedRoutes.home.routeName),
-              ),*/
-              Expanded(
-                child: Text(
-                  //turnOnMusic
-                  '',
-                  style: AppTextStyles.ctaLabel,
-                  textAlign: .center,
-                ),
               ),
-              const Opacity(
-                opacity: 0,
-                child: AppIconButton(
-                  iconPath: AssetRes.icArrowRight,
-                  backgroundColor: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

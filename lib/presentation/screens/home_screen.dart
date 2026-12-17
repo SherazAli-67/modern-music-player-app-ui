@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
                       Padding(
                         padding: .only(top: NumberConstant.homeHeaderToCategories),
                         //StringConst.selectCategories
-                        child: Text('', style: AppTextStyles.sectionTitle),
+                        child: Text(StringConst.selectCategories, style: AppTextStyles.sectionTitle),
                       ),
                       Padding(
                         padding: .only(
@@ -54,13 +54,13 @@ class HomeScreen extends StatelessWidget {
                       Padding(
                         padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
                         //bestSong
-                        child: SectionHeader(title: ''),
+                        child: SectionHeader(title: StringConst.bestSong),
                       ),
                       _buildBestSongs(context),
                       Padding(
                         padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
                         // StringConst.todayTrending
-                        child: SectionHeader(title: ''),
+                        child: SectionHeader(title: StringConst.todayTrending),
                       ),
                       _buildTrending(),
                       Padding(
@@ -68,7 +68,7 @@ class HomeScreen extends StatelessWidget {
                         child: Padding(
                           padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
                           //StringConst.recentlyPlayed
-                          child: SectionHeader(title: ''),
+                          child: SectionHeader(title: StringConst.recentlyPlayed),
                         ),
                       ),
                       ...AppData.recentlyPlayed.map((song) => _buildSongRow(context, song)),
@@ -90,7 +90,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         ClipOval(
           //user.avatarAsset, widthHeight: 40, fit.cover
-          child: const SizedBox()
+          child: Image.asset(user.avatarAsset, width: 40,height: 40, fit: .cover,)
         ),
         Expanded(
           child: Column(
@@ -98,13 +98,13 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: .start,
             children: [
               //user.greeting
-              Text('', style: AppTextStyles.greeting),
+              Text(user.greeting, style: AppTextStyles.greeting),
               //user.name
-              Text('', style: AppTextStyles.userName),
+              Text(user.name, style: AppTextStyles.userName),
             ],
           ),
         ),
-        /*AppIconButton(
+        AppIconButton(
           iconPath: AssetRes.icNotification,
           iconColor: AppColors.white,
           badge: user.notificationCount > 0
@@ -116,7 +116,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 )
               : null,
-        ),*/
+        ),
       ],
     );
   }
@@ -135,9 +135,9 @@ class HomeScreen extends StatelessWidget {
                 onTap: () => provider.selectCategory(index),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    // color: selected ? AppColors.primary : AppColors.chipInactive,
+                    color: selected ? AppColors.primary : AppColors.chipInactive,
                     borderRadius: .circular(selected ? NumberConstant.chipRadius : NumberConstant.pillRadius),
-                    // border: selected ? null : .all(color: AppColors.chipBorder, width: NumberConstant.chipBorderWidth),
+                    border: selected ? null : .all(color: AppColors.chipBorder, width: NumberConstant.chipBorderWidth),
                   ),
                   child: Padding(
                     padding: .symmetric(
@@ -146,7 +146,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     child: Text(
                       //category
-                      '',
+                      category,
                       style: AppTextStyles.chip.copyWith(color: selected ? AppColors.black : AppColors.white),
                     ),
                   ),
@@ -177,10 +177,10 @@ class HomeScreen extends StatelessWidget {
         borderRadius: .circular(NumberConstant.cardRadius),
         child: SizedBox(
           width: NumberConstant.bestSongCardWidth,
-          /*child: AspectRatio(
+          child: AspectRatio(
             aspectRatio: NumberConstant.bestSongCardAspectRatio,
             child: Image.asset(song.coverAsset, fit: .cover),
-          ),*/
+          ),
         ),
       ),
     );
@@ -207,7 +207,7 @@ class HomeScreen extends StatelessWidget {
           child: Stack(
             fit: .expand,
             children: [
-              // Image.asset(item.coverAsset, fit: .cover),
+              Image.asset(item.coverAsset, fit: .cover),
               if (isActive)
                 Positioned(
                   left: 0,
@@ -221,7 +221,7 @@ class HomeScreen extends StatelessWidget {
                         width: 16,
                         height: 3,
                         decoration: BoxDecoration(
-                          // color: AppColors.white,
+                          color: AppColors.white,
                           borderRadius: .circular(100),
                         ),
                       ),
@@ -250,7 +250,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: .circular(NumberConstant.songThumbRadius),
-              // child: Image.asset(song.coverAsset, width: 60, height: 60, fit: .cover),
+              child: Image.asset(song.coverAsset, width: 60, height: 60, fit: .cover),
             ),
             Expanded(
               child: Column(
@@ -258,13 +258,13 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: .start,
                 children: [
                   //song.title, songTitle,
-                  Text('', style: AppTextStyles.songTitle),
+                  Text(song.title, style: AppTextStyles.songTitle),
                   //song.artist
-                  Text('', style: AppTextStyles.songSubtitle),
+                  Text(song.artist, style: AppTextStyles.songSubtitle),
                 ],
               ),
             ),
-            // SvgPicture.asset(AssetRes.icMore, colorFilter: .mode(AppColors.white, .srcIn)),
+            SvgPicture.asset(AssetRes.icMore, colorFilter: .mode(AppColors.white, .srcIn)),
           ],
         ),
       ),
