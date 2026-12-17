@@ -121,9 +121,9 @@ class _PressScaleState extends State<PressScale>
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapDown: widget.onTap == null ? null : _onTapDown,
-      onTapUp: widget.onTap == null ? null : _onTapUp,
-      onTapCancel: widget.onTap == null ? null : _onTapCancel,
+      onTapDown: _onTapDown,
+      onTapUp: _onTapUp,
+      onTapCancel: _onTapCancel,
       child: ScaleTransition(scale: _scale, child: widget.child),
     );
   }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:modern_music_player_app_ui/constants/number_constant.dart';
 import 'package:modern_music_player_app_ui/constants/string_const.dart';
+import 'package:modern_music_player_app_ui/core/app_animations.dart';
 import 'package:modern_music_player_app_ui/core/app_colors.dart';
 import 'package:modern_music_player_app_ui/core/app_data.dart';
 import 'package:modern_music_player_app_ui/core/app_textstyles.dart';
@@ -19,6 +20,21 @@ import 'package:provider/provider.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  static const _staggerStep = Duration(milliseconds: 50);
+
+  SongModel _songFromBest(BestSongModel song) {
+    return SongModel(
+      id: song.id,
+      title: song.title,
+      artist: 'Featured',
+      coverAsset: song.coverAsset,
+    );
+  }
+
+  void _openPlayer(BuildContext context, SongModel song) {
+    context.push(NamedRoutes.player.routeName, extra: song);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -33,7 +49,7 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Padding(
                   padding: .symmetric(vertical: NumberConstant.headerVerticalPadding),
-                  child: _buildHeader(),
+                  child: FadeSlideIn(child: _buildHeader()),
                 ),
                 Expanded(
                   child: ListView(
@@ -41,37 +57,68 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Padding(
                         padding: .only(top: NumberConstant.homeHeaderToCategories),
-                        //StringConst.selectCategories
-                        child: Text(StringConst.selectCategories, style: AppTextStyles.sectionTitle),
+                        child: FadeSlideIn(
+                          delay: _staggerStep,
+                          child: Text(
+                            StringConst.selectCategories,
+                            style: AppTextStyles.sectionTitle,
+                          ),
+                        ),
                       ),
                       Padding(
                         padding: .only(
                           top: NumberConstant.titleToChips,
                           bottom: NumberConstant.chipsBottomPadding,
                         ),
-                        child: _buildCategories(),
+                        child: FadeSlideIn(
+                          delay: _staggerStep * 2,
+                          child: _buildCategories(),
+                        ),
                       ),
                       Padding(
-                        padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
-                        //bestSong
-                        child: SectionHeader(title: StringConst.bestSong),
+                        padding: .symmetric(
+                          vertical: NumberConstant.sectionHeaderVerticalPadding,
+                        ),
+                        child: FadeSlideIn(
+                          delay: _staggerStep * 3,
+                          child: SectionHeader(title: StringConst.bestSong),
+                        ),
                       ),
                       _buildBestSongs(context),
                       Padding(
-                        padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
-                        // StringConst.todayTrending
-                        child: SectionHeader(title: StringConst.todayTrending),
+                        padding: .symmetric(
+                          vertical: NumberConstant.sectionHeaderVerticalPadding,
+                        ),
+                        child: FadeSlideIn(
+                          delay: _staggerStep * (3 + AppData.bestSongs.length),
+                          child: SectionHeader(title: StringConst.todayTrending),
+                        ),
                       ),
                       _buildTrending(),
                       Padding(
                         padding: .only(top: NumberConstant.afterTrendingGap),
                         child: Padding(
-                          padding: .symmetric(vertical: NumberConstant.sectionHeaderVerticalPadding),
-                          //StringConst.recentlyPlayed
-                          child: SectionHeader(title: StringConst.recentlyPlayed),
+                          padding: .symmetric(
+                            vertical: NumberConstant.sectionHeaderVerticalPadding,
+                          ),
+                          child: FadeSlideIn(
+                            delay: _staggerStep *
+                                (4 +
+                                    AppData.bestSongs.length +
+                                    AppData.trendingItems.length),
+                            child: SectionHeader(title: StringConst.recentlyPlayed),
+                          ),
                         ),
                       ),
-                      ...AppData.recentlyPlayed.map((song) => _buildSongRow(context, song)),
+                      ...AppData.recentlyPlayed.asMap().entries.map((entry) {
+                        final base = 5 +
+                            AppData.bestSongs.length +
+                            AppData.trendingItems.length;
+                        return FadeSlideIn(
+                          delay: _staggerStep * (base + entry.key),
+                          child: _buildSongRow(context, entry.value),
+                        );
+                      }),
                     ],
                   ),
                 ),
@@ -89,17 +136,19 @@ class HomeScreen extends StatelessWidget {
       spacing: 11,
       children: [
         ClipOval(
-          //user.avatarAsset, widthHeight: 40, fit.cover
-          child: Image.asset(user.avatarAsset, width: 40,height: 40, fit: .cover,)
+          child: Image.asset(
+            user.avatarAsset,
+            width: 40,
+            height: 40,
+            fit: .cover,
+          ),
         ),
         Expanded(
           child: Column(
             spacing: 4,
             crossAxisAlignment: .start,
             children: [
-              //user.greeting
               Text(user.greeting, style: AppTextStyles.greeting),
-              //user.name
               Text(user.name, style: AppTextStyles.userName),
             ],
           ),
@@ -109,10 +158,17 @@ class HomeScreen extends StatelessWidget {
           iconColor: AppColors.white,
           badge: user.notificationCount > 0
               ? DecoratedBox(
-                  decoration: BoxDecoration(color: AppColors.badge, shape: .circle),
+                  decoration: BoxDecoration(
+                    color: AppColors.badge,
+                    shape: .circle,
+                  ),
                   child: Padding(
                     padding: .symmetric(horizontal: 3, vertical: 1),
-                    child: Text('${user.notificationCount}', style: AppTextStyles.badgeCount, textAlign: .center),
+                    child: Text(
+                      '${user.notificationCount}',
+                      style: AppTextStyles.badgeCount,
+                      textAlign: .center,
+                    ),
                   ),
                 )
               : null,
@@ -130,25 +186,37 @@ class HomeScreen extends StatelessWidget {
             spacing: NumberConstant.chipGap,
             children: List.generate(AppData.categories.length, (index) {
               final selected = provider.selectedCategoryIndex == index;
-              String category = AppData.categories[index].name;
+              final category = AppData.categories[index].name;
               return GestureDetector(
                 onTap: () => provider.selectCategory(index),
-                child: DecoratedBox(
+                child: AnimatedContainer(
+                  duration: AppAnimations.micro,
+                  curve: AppAnimations.enterCurve,
                   decoration: BoxDecoration(
                     color: selected ? AppColors.primary : AppColors.chipInactive,
-                    borderRadius: .circular(selected ? NumberConstant.chipRadius : NumberConstant.pillRadius),
-                    border: selected ? null : .all(color: AppColors.chipBorder, width: NumberConstant.chipBorderWidth),
+                    borderRadius: .circular(
+                      selected
+                          ? NumberConstant.chipRadius
+                          : NumberConstant.pillRadius,
+                    ),
+                    border: selected
+                        ? null
+                        : .all(
+                            color: AppColors.chipBorder,
+                            width: NumberConstant.chipBorderWidth,
+                          ),
                   ),
-                  child: Padding(
-                    padding: .symmetric(
-                      horizontal: NumberConstant.chipHorizontalPadding,
-                      vertical: NumberConstant.chipVerticalPadding,
+                  padding: .symmetric(
+                    horizontal: NumberConstant.chipHorizontalPadding,
+                    vertical: NumberConstant.chipVerticalPadding,
+                  ),
+                  child: AnimatedDefaultTextStyle(
+                    duration: AppAnimations.micro,
+                    curve: AppAnimations.enterCurve,
+                    style: AppTextStyles.chip.copyWith(
+                      color: selected ? AppColors.black : AppColors.white,
                     ),
-                    child: Text(
-                      //category
-                      category,
-                      style: AppTextStyles.chip.copyWith(color: selected ? AppColors.black : AppColors.white),
-                    ),
+                    child: Text(category),
                   ),
                 ),
               );
@@ -165,21 +233,34 @@ class HomeScreen extends StatelessWidget {
       clipBehavior: .none,
       child: Row(
         spacing: NumberConstant.cardGap,
-        children: AppData.bestSongs.map((song) => _buildBestSongCard(context, song)).toList(),
+        children: AppData.bestSongs.asMap().entries.map((entry) {
+          return FadeSlideIn(
+            delay: _staggerStep * (4 + entry.key),
+            beginOffset: const Offset(0.04, 0),
+            child: _buildBestSongCard(context, entry.value),
+          );
+        }).toList(),
       ),
     );
   }
 
   Widget _buildBestSongCard(BuildContext context, BestSongModel song) {
-    return GestureDetector(
-      onTap: () => context.push(NamedRoutes.player.routeName, extra: AppData.nowPlaying),
+    final playerSong = _songFromBest(song);
+    return PressScale(
+      onTap: () => _openPlayer(context, playerSong),
       child: ClipRRect(
         borderRadius: .circular(NumberConstant.cardRadius),
         child: SizedBox(
           width: NumberConstant.bestSongCardWidth,
           child: AspectRatio(
             aspectRatio: NumberConstant.bestSongCardAspectRatio,
-            child: Image.asset(song.coverAsset, fit: .cover),
+            child: Hero(
+              tag: 'song-cover-${song.id}',
+              child: Material(
+                type: .transparency,
+                child: Image.asset(song.coverAsset, fit: .cover),
+              ),
+            ),
           ),
         ),
       ),
@@ -187,12 +268,21 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildTrending() {
+    final baseDelay = 4 + AppData.bestSongs.length;
     return SingleChildScrollView(
       scrollDirection: .horizontal,
       clipBehavior: .none,
       child: Row(
         spacing: NumberConstant.trendingCardGap,
-        children: AppData.trendingItems.asMap().entries.map((entry) => _buildTrendingCard(entry.value, entry.key == 0)).toList(),
+        children: AppData.trendingItems.asMap().entries.map((entry) {
+          return FadeSlideIn(
+            delay: _staggerStep * (baseDelay + entry.key),
+            beginOffset: const Offset(0.04, 0),
+            child: PressScale(
+              child: _buildTrendingCard(entry.value, entry.key == 0),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -228,7 +318,10 @@ class HomeScreen extends StatelessWidget {
                       Container(
                         width: 3,
                         height: 3,
-                        decoration: BoxDecoration(color: AppColors.white66, shape: .circle),
+                        decoration: BoxDecoration(
+                          color: AppColors.white66,
+                          shape: .circle,
+                        ),
                       ),
                     ],
                   ),
@@ -243,28 +336,40 @@ class HomeScreen extends StatelessWidget {
   Widget _buildSongRow(BuildContext context, SongModel song) {
     return Padding(
       padding: .symmetric(vertical: NumberConstant.headerVerticalPadding),
-      child: GestureDetector(
-        onTap: () => context.push(NamedRoutes.player.routeName, extra: song),
+      child: PressScale(
+        onTap: () => _openPlayer(context, song),
         child: Row(
           spacing: 11,
           children: [
-            ClipRRect(
-              borderRadius: .circular(NumberConstant.songThumbRadius),
-              child: Image.asset(song.coverAsset, width: 60, height: 60, fit: .cover),
+            Hero(
+              tag: 'song-cover-${song.id}',
+              child: Material(
+                type: .transparency,
+                child: ClipRRect(
+                  borderRadius: .circular(NumberConstant.songThumbRadius),
+                  child: Image.asset(
+                    song.coverAsset,
+                    width: 60,
+                    height: 60,
+                    fit: .cover,
+                  ),
+                ),
+              ),
             ),
             Expanded(
               child: Column(
                 spacing: 4,
                 crossAxisAlignment: .start,
                 children: [
-                  //song.title, songTitle,
                   Text(song.title, style: AppTextStyles.songTitle),
-                  //song.artist
                   Text(song.artist, style: AppTextStyles.songSubtitle),
                 ],
               ),
             ),
-            SvgPicture.asset(AssetRes.icMore, colorFilter: .mode(AppColors.white, .srcIn)),
+            SvgPicture.asset(
+              AssetRes.icMore,
+              colorFilter: .mode(AppColors.white, .srcIn),
+            ),
           ],
         ),
       ),
