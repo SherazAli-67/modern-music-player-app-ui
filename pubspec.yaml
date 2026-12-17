@@ -86,8 +86,6 @@ flutter:
           weight: 500
         - asset: assets/fonts/Fustat-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Fustat-Bold.ttf
-          weight: 700
 
   #   - family: Trajan Pro
   #     fonts:

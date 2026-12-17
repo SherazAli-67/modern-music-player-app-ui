@@ -25,8 +25,5 @@ class AssetRes {
   static const icNext = '${_svgsPath}ic_next.svg';
   static const icHeart = '${_svgsPath}ic_heart.svg';
   static const icBack = '${_svgsPath}ic_back.svg';
-  static const glowTop = '${_svgsPath}glow_top.svg';
-  static const glowBottom = '${_svgsPath}glow_bottom.svg';
-  static const glowPlayer = '${_svgsPath}glow_player.svg';
   static const playerWaveformRing = '${_svgsPath}player_waveform_ring.svg';
 }

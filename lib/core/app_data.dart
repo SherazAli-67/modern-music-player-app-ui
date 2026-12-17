@@ -29,7 +29,7 @@ class AppData {
   ];
 
   static const trendingItems = [
-    TrendingItemModel(id: 't1', coverAsset: AssetRes.trending1, isLiked: true),
+    TrendingItemModel(id: 't1', coverAsset: AssetRes.trending1),
     TrendingItemModel(id: 't2', coverAsset: AssetRes.trending2),
   ];
 

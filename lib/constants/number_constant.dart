@@ -8,7 +8,6 @@ class NumberConstant {
   static const cardRadius = 20.0;
   static const homeHeaderToCategories = 16.0;
   static const titleToChips = 16.0;
-  static const chipsTopPadding = 8.0;
   static const chipsBottomPadding = 12.0;
   static const sectionHeaderVerticalPadding = 12.0;
   static const afterTrendingGap = 16.0;
@@ -20,7 +19,6 @@ class NumberConstant {
   static const trendingCardWidth = 310.0;
   static const trendingCardAspectRatio = 310 / 154;
   static const songThumbRadius = 12.0;
-  static const avatarRadius = 100.0;
   static const playerCoverFraction = 0.7;
   static const playerRingFraction = 1;
   static const playerRingRotationDeg = 32.86;
